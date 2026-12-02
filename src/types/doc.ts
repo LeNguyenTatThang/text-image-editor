@@ -14,6 +14,7 @@ export interface DocField {
   section?: string;
   line?: string;
   options?: string[];
+  hidden?: boolean;
 }
 
 export interface DocTemplate {

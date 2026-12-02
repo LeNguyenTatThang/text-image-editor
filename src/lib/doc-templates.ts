@@ -7,9 +7,10 @@ function f(
   placeholder: string,
   section?: string,
   def?: string,
-  options?: string[]
+  options?: string[],
+  hidden?: boolean
 ): DocField {
-  return { key, label, line, placeholder, section, default: def, options };
+  return { key, label, line, placeholder, section, default: def, options, hidden };
 }
 
 export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
@@ -27,8 +28,8 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
       f("name", "Tên khách hàng", "- 고객명 : ", "Tên", "customer"),
       f("address", "Địa chỉ lắp (tầng/đợn/hò bắt buộc)", "- 설치주소(층/동/호 필수): ", "địa chỉ", "customer"),
       f("contact", "SĐT / Nhà mạng (bắt buộc)", "- 연락처/통신사(필수) : ", "số điện thoại + nhà mạng", "customer"),
-      f("emergency", "SĐT khẩn khi vắng nhà", "- 부재 시 비상연락처 : ", "VD: 01098765432", "customer", "+070-4322-6887"),
-      f("storeContact", "Liên hệ điểm bán", "- 판매점 연락처 : ", "VD: 휴할매 야탑점/0105130999", "customer", "+070-4322-6887"),
+      f("emergency", "SĐT khẩn khi vắng nhà", "- 부재 시 비상연락처 : ", "VD: 01098765432", "customer", "+070-4322-6887", undefined, true),
+      f("storeContact", "Liên hệ điểm bán", "- 판매점 연락처 : ", "VD: 휴할매 야탑점/0105130999", "customer", "+070-4322-6887", undefined, true),
       f("account", "Tài khoản thanh toán", "-납부계좌 : ", "số Tài khoản thanh toán", "customer"),
       f("email", "Email", "- 이메일 : ", "gmail", "customer"),
       f("carrier", "Nhà mạng", "- 통신사 : ", "Chọn nhà mạng", "product", "SK", ["LG", "SK", "KT"]),
@@ -221,7 +222,9 @@ export function countEmptyFields(
   template: DocTemplate,
   values: Record<string, string>
 ): number {
-  return template.fields.filter((field) => !(values[field.key] ?? "").trim()).length;
+  return template.fields.filter(
+    (field) => !field.hidden && !(values[field.key] ?? "").trim()
+  ).length;
 }
 
 export function allTemplates(

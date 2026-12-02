@@ -156,6 +156,25 @@ describe("doc-templates", () => {
     expect(merged.carrier).toBe("LG");
   });
 
+  it("keeps fixed contact lines out of the form but in the output", () => {
+    const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi3")!;
+    const byKey = Object.fromEntries(template.fields.map((f) => [f.key, f]));
+
+    expect(byKey.emergency.hidden).toBe(true);
+    expect(byKey.storeContact.hidden).toBe(true);
+    expect(byKey.name.hidden).toBeUndefined();
+
+    const text = renderTemplate(template, initialValues(template));
+    expect(text).toContain("- 부재 시 비상연락처 : +070-4322-6887");
+    expect(text).toContain("- 판매점 연락처 : +070-4322-6887");
+
+    const values = initialValues(template);
+    values.emergency = "";
+    expect(countEmptyFields(template, values)).toBe(
+      countEmptyFields(template, initialValues(template))
+    );
+  });
+
   it("autoLine appends colon separator", () => {
     expect(autoLine("Tên khách")).toBe("Tên khách : ");
     expect(autoLine("SĐT:")).toBe("SĐT: ");

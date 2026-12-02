@@ -495,7 +495,8 @@ export default function DocumentWorkspace() {
   }
 
   const sections = activeTemplate.sections ?? [];
-  const unsectioned = activeTemplate.fields.filter((field) => !field.section);
+  const visibleFields = activeTemplate.fields.filter((field) => !field.hidden);
+  const unsectioned = visibleFields.filter((field) => !field.section);
 
   const renderField = (field: DocField) => {
     const isConst = isConstField(field);
@@ -689,7 +690,7 @@ export default function DocumentWorkspace() {
               )}
 
               {sections.map((section) => {
-                const fields = activeTemplate.fields.filter((f) => f.section === section.id);
+                const fields = visibleFields.filter((f) => f.section === section.id);
                 if (fields.length === 0) return null;
                 return (
                   <section key={section.id}>
