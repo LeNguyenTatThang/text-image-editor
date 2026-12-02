@@ -39,9 +39,9 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
         "1G + Wifi",
       ]),
       f("monthly", "Phí tháng", "- 월요금 : ", "ví dụ 23,100KW", "product"),
-      f("voucher", "Mệnh giá voucher", "- 상품권 금액 : ", "VD: 100.000", "product"),
-      f("gift", "Công ty tặng quà", "- 사은품 지급 여부(자체지급/본사) : ", "Tự chi trả / Từ công ty", "product"),
-      f("etc", "Ghi chú khác", "-기타:", "VD: 급해서 빠른설치 희망", "product", "급해서 빠른설치 희망/오늘오후나 내일 오전에 원함"),
+      f("voucher", "Mệnh giá voucher", "- 상품권 금액 : ", "VD: 100.000", "product", undefined, undefined, true),
+      f("gift", "Công ty tặng quà", "- 사은품 지급 여부(자체지급/본사) : ", "Tự chi trả / Từ công ty", "product", undefined, undefined, true),
+      f("etc", "Ghi chú khác", "-기타:", "VD: 급해서 빠른설치 희망", "product", "급해서 빠른설치 희망/오늘오후나 내일 오전에 원함", undefined, true),
     ],
     footer:
       '공란없이 작성 해주시고, 필요서류는 신분증 앞/뒷면 + 통장사본 첨부해주시면 됩니다." (Tên FB khách)',

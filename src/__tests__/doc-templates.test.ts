@@ -164,9 +164,19 @@ describe("doc-templates", () => {
     expect(byKey.storeContact.hidden).toBe(true);
     expect(byKey.name.hidden).toBeUndefined();
 
+    expect(byKey.voucher.hidden).toBe(true);
+    expect(byKey.gift.hidden).toBe(true);
+    expect(byKey.etc.hidden).toBe(true);
+
     const text = renderTemplate(template, initialValues(template));
     expect(text).toContain("- 부재 시 비상연락처 : +070-4322-6887");
     expect(text).toContain("- 판매점 연락처 : +070-4322-6887");
+    expect(text).toContain("- 상품권 금액 : ");
+    expect(text).toContain("- 사은품 지급 여부(자체지급/본사) : ");
+    expect(text).toContain(
+      "-기타:급해서 빠른설치 희망/오늘오후나 내일 오전에 원함"
+    );
+    expect(text).toContain(template.footer!);
 
     const values = initialValues(template);
     values.emergency = "";
