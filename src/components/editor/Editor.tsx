@@ -1,27 +1,25 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import EditorHeader from "./EditorHeader";
 import EditorFooter from "./EditorFooter";
-import TextWorkspace from "./text/TextWorkspace";
+import EditorNav from "./EditorNav";
 import ImageWorkspace from "./images/ImageWorkspace";
+import { useTextInfoStore } from "@/store/text-info.store";
 
-export default function Editor() {
-  const [textInfo, setTextInfo] = useState({ charCount: 0, lineCount: 0 });
+export default function Editor({ children }: { children: React.ReactNode }) {
+  const charCount = useTextInfoStore((s) => s.charCount);
+  const lineCount = useTextInfoStore((s) => s.lineCount);
   const [splitRatio, setSplitRatio] = useState(70);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
-  const handleTextChange = useCallback((info: { charCount: number; lineCount: number }) => {
-    setTextInfo(info);
-  }, []);
-
-  const onDragStart = useCallback((e: React.MouseEvent) => {
+  const onDragStart = (e: React.MouseEvent) => {
     e.preventDefault();
     isDragging.current = true;
     document.body.style.cursor = "row-resize";
     document.body.style.userSelect = "none";
-  }, []);
+  };
 
   useEffect(() => {
     const onDragMove = (e: MouseEvent) => {
@@ -47,9 +45,10 @@ export default function Editor() {
   return (
     <div className="h-screen flex flex-col bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white">
       <EditorHeader />
+      <EditorNav />
       <div ref={containerRef} className="flex-1 flex flex-col min-h-0">
         <div style={{ height: `${splitRatio}%` }} className="min-h-0 overflow-hidden">
-          <TextWorkspace onTextChange={handleTextChange} />
+          <div className="h-full flex flex-col min-h-0">{children}</div>
         </div>
         <div
           onMouseDown={onDragStart}
@@ -61,7 +60,7 @@ export default function Editor() {
           <ImageWorkspace />
         </div>
       </div>
-      <EditorFooter charCount={textInfo.charCount} lineCount={textInfo.lineCount} />
+      <EditorFooter charCount={charCount} lineCount={lineCount} />
     </div>
   );
 }
