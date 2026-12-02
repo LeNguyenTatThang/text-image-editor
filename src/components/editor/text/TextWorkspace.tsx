@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { toast } from "sonner";
 import RichTextEditor from "./RichTextEditor";
 import TextFormatTool from "./TextFormatTool";
+import DocumentWorkspace from "./DocumentWorkspace";
 import { PackageInfo, ContentResponse, ContentType, SimInfo } from "@/types/content";
 import { randomCurrency } from "@/lib/currency";
 import { htmlToLines } from "@/lib/html-text";
@@ -52,7 +53,7 @@ export default function TextWorkspace({ onTextChange }: TextWorkspaceProps) {
   const [loadingPackage, setLoadingPackage] = useState<string | null>(null);
   const [stage, setStage] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"ai" | "format">("format");
+  const [activeTab, setActiveTab] = useState<"ai" | "format" | "docs">("format");
   const [simCarrier, setSimCarrier] = useState<string>("SK");
   const [simPlanId, setSimPlanId] = useState<string>(getSimPlans("SK")[0]?.id ?? "");
   const [currency, setCurrency] = useState(() => randomCurrency());
@@ -339,6 +340,24 @@ export default function TextWorkspace({ onTextChange }: TextWorkspaceProps) {
           </svg>
           AI Content
         </button>
+        <button
+          onClick={() => setActiveTab("docs")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all duration-150 ${
+            activeTab === "docs"
+              ? "bg-[#1677FF] text-white shadow-md shadow-[#1677FF]/20 dark:bg-[#00D9FF] dark:text-[#020B2D] dark:shadow-[#00D9FF]/20"
+              : "text-zinc-500 hover:text-[#1677FF] hover:bg-[#1677FF]/5 dark:text-zinc-400 dark:hover:text-[#00D9FF] dark:hover:bg-[#00D9FF]/5"
+          }`}
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          Hồ sơ
+        </button>
       </div>
 
       {/* AI Content Tab */}
@@ -516,6 +535,9 @@ export default function TextWorkspace({ onTextChange }: TextWorkspaceProps) {
 
       {/* Text Format Tab */}
       {activeTab === "format" && <TextFormatTool />}
+
+      {/* Hồ sơ / Giấy tờ Tab */}
+      {activeTab === "docs" && <DocumentWorkspace />}
     </div>
   );
 }
