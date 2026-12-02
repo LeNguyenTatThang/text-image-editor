@@ -4,11 +4,11 @@ type BadgeTone = "green" | "red" | "amber" | "blue";
 
 const BADGE_STYLE: Record<BadgeTone, string> = {
   green:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400",
-  red: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
+    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  red: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   amber:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
-  blue: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400",
+    "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  blue: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
 };
 
 const VISA_TYPES = [
@@ -131,17 +131,17 @@ function Section({
 }) {
   return (
     <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/50 shadow-sm overflow-hidden">
-      <header className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/70 dark:bg-zinc-800/40">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+      <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/70 dark:bg-zinc-800/40">
+        <h2 className="text-[13px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
           {title}
         </h2>
         {subtitle && (
-          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             {subtitle}
           </span>
         )}
       </header>
-      <div className="p-3">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }
@@ -149,7 +149,7 @@ function Section({
 function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide ${BADGE_STYLE[tone]}`}
+      className={`inline-flex shrink-0 items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${BADGE_STYLE[tone]}`}
     >
       {children}
     </span>
@@ -159,13 +159,13 @@ function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode 
 export default function NotesWorkspace() {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-zinc-50/30 dark:bg-zinc-900/10">
-      <div className="max-w-5xl mx-auto p-4 space-y-4">
+      <div className="max-w-5xl mx-auto p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-sm font-bold text-zinc-800 dark:text-zinc-100">
+            <h1 className="text-base font-bold text-zinc-800 dark:text-zinc-100">
               Lưu ý nhanh — Visa · WiFi · SIM
             </h1>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
               Quy tắc đăng ký và ưu đãi cần nhớ khi tư vấn khách.
             </p>
           </div>
@@ -177,16 +177,16 @@ export default function NotesWorkspace() {
         </div>
 
         <Section title="Phân loại Visa khách hàng">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {VISA_TYPES.map((visa) => (
               <div
                 key={visa.code}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/60 dark:bg-zinc-900/40"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/60 dark:bg-zinc-900/40"
               >
-                <span className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#1677FF]/10 text-[#1677FF] dark:bg-[#00D9FF]/10 dark:text-[#00D9FF]">
+                <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-[#1677FF]/10 text-[#1677FF] dark:bg-[#00D9FF]/10 dark:text-[#00D9FF]">
                   {visa.code}
                 </span>
-                <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                <span className="text-[13px] text-zinc-700 dark:text-zinc-300">
                   {visa.desc}
                 </span>
               </div>
@@ -198,14 +198,14 @@ export default function NotesWorkspace() {
           title="Quy tắc đăng ký WiFi / SIM theo Visa"
           subtitle={`${REGISTRATION_RULES.length} quy tắc`}
         >
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {REGISTRATION_RULES.map((rule, index) => (
               <div
                 key={index}
-                className="flex items-start gap-2 px-2.5 py-2 rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30"
+                className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30"
               >
                 <Badge tone={rule.tone}>{rule.badge}</Badge>
-                <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
                   {rule.content}
                 </p>
               </div>
@@ -214,32 +214,32 @@ export default function NotesWorkspace() {
         </Section>
 
         <Section title="Liên kết SIM + WiFi" subtitle="Khách gọi 106">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div className="rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30 p-2.5">
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30 p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
                   LG
                 </span>
-                <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                   WIFI + SIM LG gốc
                 </span>
               </div>
-              <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
                 Giảm <strong>5.500 KRW</strong> cước WiFi:{" "}
                 <strong>22.000 → 16.500</strong>
               </p>
             </div>
 
-            <div className="rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30 p-2.5">
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#1677FF]/10 text-[#1677FF] dark:bg-[#00D9FF]/10 dark:text-[#00D9FF]">
+            <div className="rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/30 p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#1677FF]/10 text-[#1677FF] dark:bg-[#00D9FF]/10 dark:text-[#00D9FF]">
                   SK
                 </span>
-                <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                   WIFI + SIM SK gốc
                 </span>
               </div>
-              <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
                 SIM giảm <strong>3.500 KRW</strong> + WiFi giảm{" "}
                 <strong>4.400 KRW</strong>
               </p>
@@ -249,35 +249,35 @@ export default function NotesWorkspace() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Section title="Mẹo tăng khách hàng">
-            <ul className="space-y-2">
-              <li className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
+            <ul className="space-y-2.5">
+              <li className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <span className="mt-1.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
                 Khi khách đăng ký WiFi, hỏi khách đang dùng SIM gì và đã dùng bao
                 lâu.
               </li>
-              <li className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
+              <li className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <span className="mt-1.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
                 Hướng dẫn khách chụp tin nhắn <strong>114</strong> để kiểm tra và
                 kết hợp SIM với WiFi.
               </li>
-              <li className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
+              <li className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <span className="mt-1.5 shrink-0 w-1.5 h-1.5 rounded-full bg-[#1677FF] dark:bg-[#00D9FF]" />
                 Liên kết SIM + WiFi: khách gọi <strong>106</strong>.
               </li>
             </ul>
           </Section>
 
           <Section title="Lưu ý thao tác">
-            <ul className="space-y-2">
-              <li className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <ul className="space-y-2.5">
+              <li className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <span className="mt-1.5 shrink-0 w-1.5 h-1.5 rounded-full bg-amber-500" />
                 <span>
                   <strong>Hủy đăng ký WiFi:</strong> lấy thông tin như khi đăng ký
                   WiFi.
                 </span>
               </li>
-              <li className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <li className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <span className="mt-1.5 shrink-0 w-1.5 h-1.5 rounded-full bg-amber-500" />
                 <span>
                   <strong>Làm SIM:</strong> nhớ thấy{" "}
                   <strong>3 số ở ngân hàng</strong> (bước số 5 trong hình).
