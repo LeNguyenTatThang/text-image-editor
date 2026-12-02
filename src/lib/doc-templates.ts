@@ -6,9 +6,10 @@ function f(
   line: string,
   placeholder: string,
   section?: string,
-  def?: string
+  def?: string,
+  options?: string[]
 ): DocField {
-  return { key, label, line, placeholder, section, default: def };
+  return { key, label, line, placeholder, section, default: def, options };
 }
 
 export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
@@ -23,16 +24,20 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
       { id: "product", label: "Thông tin gói cước", out: "홈 상품정보" },
     ],
     fields: [
-      f("name", "Tên khách hàng", "- 고객명 : ", "Nhập tên khách hàng", "customer"),
-      f("address", "Địa chỉ lắp (tầng/đợn/hò bắt buộc)", "- 설치주소(층/동/호 필수): ", "VD: Tầng 3 - Dong 12 - Ho 1203", "customer"),
-      f("contact", "SĐT / Nhà mạng (bắt buộc)", "- 연락처/통신사(필수) : ", "VD: 01012345678 / SK", "customer"),
-      f("emergency", "SĐT khẩn khi vắng nhà", "- 부재 시 비상연락처 : ", "VD: 01098765432", "customer"),
-      f("storeContact", "Liên hệ điểm bán", "- 판매점 연락처 : ", "VD: 휴할매 야탑점/0105130999", "customer"),
-      f("account", "Tài khoản thanh toán", "-납부계좌 : ", "VD: 국민 123456-01-234567", "customer"),
-      f("email", "Email", "- 이메일 : ", "Nhập email khách hàng", "customer"),
-      f("carrier", "Nhà mạng", "- 통신사 : ", "VD: SKB / LGU+ / KT", "product", "SKB"),
-      f("plan", "Tên gói cước", "- 상품명 : ", "VD: 500M + Wifi", "product", "500M + Wifi"),
-      f("monthly", "Phí tháng", "- 월요금 : ", "VD: 34.100 KW", "product", "34.100 KW"),
+      f("name", "Tên khách hàng", "- 고객명 : ", "Tên", "customer"),
+      f("address", "Địa chỉ lắp (tầng/đợn/hò bắt buộc)", "- 설치주소(층/동/호 필수): ", "địa chỉ", "customer"),
+      f("contact", "SĐT / Nhà mạng (bắt buộc)", "- 연락처/통신사(필수) : ", "số điện thoại + nhà mạng", "customer"),
+      f("emergency", "SĐT khẩn khi vắng nhà", "- 부재 시 비상연락처 : ", "VD: 01098765432", "customer", "+070-4322-6887"),
+      f("storeContact", "Liên hệ điểm bán", "- 판매점 연락처 : ", "VD: 휴할매 야탑점/0105130999", "customer", "+070-4322-6887"),
+      f("account", "Tài khoản thanh toán", "-납부계좌 : ", "số Tài khoản thanh toán", "customer"),
+      f("email", "Email", "- 이메일 : ", "gmail", "customer"),
+      f("carrier", "Nhà mạng", "- 통신사 : ", "Chọn nhà mạng", "product", "SK", ["LG", "SK", "KT"]),
+      f("plan", "Tên gói cước", "- 상품명 : ", "Chọn gói cước", "product", "500M + Wifi", [
+        "100M + Wifi",
+        "500M + Wifi",
+        "1G + Wifi",
+      ]),
+      f("monthly", "Phí tháng", "- 월요금 : ", "ví dụ 23,100KW", "product"),
       f("voucher", "Mệnh giá voucher", "- 상품권 금액 : ", "VD: 100.000", "product"),
       f("gift", "Công ty tặng quà", "- 사은품 지급 여부(자체지급/본사) : ", "Tự chi trả / Từ công ty", "product"),
       f("etc", "Ghi chú khác", "-기타:", "VD: 급해서 빠른설치 희망", "product", "급해서 빠른설치 희망/오늘오후나 내일 오전에 원함"),
@@ -167,9 +172,18 @@ export function mergeValues(
   saved?: Record<string, string>
 ): Record<string, string> {
   const base = initialValues(template);
-  if (!saved) return base;
+  if (saved) {
+    for (const field of template.fields) {
+      if (field.key in saved) base[field.key] = saved[field.key];
+    }
+  }
   for (const field of template.fields) {
-    if (field.key in saved) base[field.key] = saved[field.key];
+    if (!field.options || field.options.length === 0) continue;
+    if (field.options.includes(base[field.key])) continue;
+    base[field.key] =
+      field.default && field.options.includes(field.default)
+        ? field.default
+        : field.options[0];
   }
   return base;
 }

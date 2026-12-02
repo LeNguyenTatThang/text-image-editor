@@ -13,6 +13,7 @@ export interface DocField {
   default?: string;
   section?: string;
   line?: string;
+  options?: string[];
 }
 
 export interface DocTemplate {

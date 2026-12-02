@@ -504,12 +504,26 @@ export default function DocumentWorkspace() {
           <span className="ml-1 normal-case text-[9px] text-amber-500/80">mặc định</span>
         )}
       </span>
-      <input
-        value={activeValues[field.key] ?? ""}
-        onChange={(e) => updateField(field.key, e.target.value)}
-        placeholder={field.placeholder}
-        className={`${INPUT_CLASS} mt-1`}
-      />
+      {field.options && field.options.length > 0 ? (
+        <select
+          value={activeValues[field.key] ?? ""}
+          onChange={(e) => updateField(field.key, e.target.value)}
+          className={`${INPUT_CLASS} mt-1 cursor-pointer`}
+        >
+          {field.options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          value={activeValues[field.key] ?? ""}
+          onChange={(e) => updateField(field.key, e.target.value)}
+          placeholder={field.placeholder}
+          className={`${INPUT_CLASS} mt-1`}
+        />
+      )}
     </label>
   );
 

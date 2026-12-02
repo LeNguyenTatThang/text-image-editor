@@ -86,12 +86,45 @@ describe("doc-templates", () => {
     expect(countEmptyFields(template, values)).toBe(0);
   });
 
+  it("wifi3 keeps Vietnamese placeholders and stored contacts", () => {
+    const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi3")!;
+    const byKey = Object.fromEntries(template.fields.map((f) => [f.key, f]));
+
+    expect(byKey.name.placeholder).toBe("Tên");
+    expect(byKey.address.placeholder).toBe("địa chỉ");
+    expect(byKey.contact.placeholder).toBe("số điện thoại + nhà mạng");
+    expect(byKey.account.placeholder).toBe("số Tài khoản thanh toán");
+    expect(byKey.email.placeholder).toBe("gmail");
+    expect(byKey.monthly.placeholder).toBe("ví dụ 23,100KW");
+    expect(byKey.monthly.default).toBeUndefined();
+    expect(byKey.emergency.default).toBe("+070-4322-6887");
+    expect(byKey.storeContact.default).toBe("+070-4322-6887");
+    expect(byKey.etc.default).toBe(
+      "급해서 빠른설치 희망/오늘오후나 내일 오전에 원함"
+    );
+    expect(template.footer).toContain("공란없이 작성");
+  });
+
   it("mergeValues prefers saved values over defaults", () => {
     const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi3")!;
-    const merged = mergeValues(template, { carrier: "LGU+", name: "홍길동" });
-    expect(merged.carrier).toBe("LGU+");
+    const merged = mergeValues(template, { carrier: "KT", name: "홍길동" });
+    expect(merged.carrier).toBe("KT");
     expect(merged.name).toBe("홍길동");
     expect(merged.plan).toBe("500M + Wifi");
+  });
+
+  it("normalizes select values that are not in options", () => {
+    const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi3")!;
+    const carrierField = template.fields.find((f) => f.key === "carrier")!;
+    const planField = template.fields.find((f) => f.key === "plan")!;
+
+    expect(carrierField.options).toEqual(["LG", "SK", "KT"]);
+    expect(planField.options).toEqual(["100M + Wifi", "500M + Wifi", "1G + Wifi"]);
+
+    expect(mergeValues(template, { carrier: "SKB" }).carrier).toBe("SK");
+    expect(mergeValues(template, { carrier: "" }).carrier).toBe("SK");
+    expect(mergeValues(template, { plan: "2G" }).plan).toBe("500M + Wifi");
+    expect(mergeValues(template, { carrier: "LG" }).carrier).toBe("LG");
   });
 
   it("autoLine appends colon separator", () => {
