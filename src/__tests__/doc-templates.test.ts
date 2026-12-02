@@ -7,6 +7,7 @@ import {
   fieldOutputLine,
   findTemplate,
   initialValues,
+  isConstField,
   mergeValues,
   renderTemplate,
 } from "@/lib/doc-templates";
@@ -60,7 +61,9 @@ describe("doc-templates", () => {
     values.carrier = "SKB";
 
     const text = renderTemplate(template, values);
-    expect(text.startsWith("HỒ SƠ WIFI 3 NĂM")).toBe(true);
+    expect(text.startsWith("이분 급해서 빠르게 진행부탁드립니다")).toBe(true);
+    expect(text).not.toContain("HỒ SƠ WIFI 3 NĂM");
+    expect(text).not.toContain("――――――――――――――");
     expect(text).toContain("고객정보:");
     expect(text).toContain("홈 상품정보");
     expect(text).toContain("- 고객명 : 김철수");
@@ -71,6 +74,8 @@ describe("doc-templates", () => {
   it("renders wifi1 with divider between sections", () => {
     const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi1")!;
     const text = renderTemplate(template, initialValues(template));
+    expect(text.startsWith("이분 급해서 빠르게 진행 부탁드립니다")).toBe(true);
+    expect(text).not.toContain("HỒ SƠ WIFI 1 NĂM");
     expect(text).toContain("――――――――――――――");
     expect(text).toContain("★고객명 : ");
     expect(text).toContain("요금 : 24,200Kw");
@@ -125,6 +130,30 @@ describe("doc-templates", () => {
     expect(mergeValues(template, { carrier: "" }).carrier).toBe("SK");
     expect(mergeValues(template, { plan: "2G" }).plan).toBe("500M + Wifi");
     expect(mergeValues(template, { carrier: "LG" }).carrier).toBe("LG");
+  });
+
+  it("treats fields with defaults as constants (no editing)", () => {
+    const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi3")!;
+    const byKey = Object.fromEntries(template.fields.map((f) => [f.key, f]));
+
+    expect(isConstField(byKey.emergency)).toBe(true);
+    expect(isConstField(byKey.storeContact)).toBe(true);
+    expect(isConstField(byKey.etc)).toBe(true);
+    expect(isConstField(byKey.carrier)).toBe(false);
+    expect(isConstField(byKey.plan)).toBe(false);
+    expect(isConstField(byKey.name)).toBe(false);
+    expect(isConstField(byKey.monthly)).toBe(false);
+
+    const merged = mergeValues(template, {
+      emergency: "01011112222",
+      storeContact: "sai",
+      monthly: "99.999KW",
+      carrier: "LG",
+    });
+    expect(merged.emergency).toBe("+070-4322-6887");
+    expect(merged.storeContact).toBe("+070-4322-6887");
+    expect(merged.monthly).toBe("99.999KW");
+    expect(merged.carrier).toBe("LG");
   });
 
   it("autoLine appends colon separator", () => {

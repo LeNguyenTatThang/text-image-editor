@@ -18,7 +18,7 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
     name: "HỒ SƠ WIFI 3 NĂM",
     group: "wifi",
     note: "Hợp đồng 36 tháng",
-    header: "HỒ SƠ WIFI 3 NĂM\n――――――――――――――\n\n이분 급해서 빠르게 진행부탁드립니다",
+    header: "이분 급해서 빠르게 진행부탁드립니다",
     sections: [
       { id: "customer", label: "Thông tin khách hàng", out: "고객정보:" },
       { id: "product", label: "Thông tin gói cước", out: "홈 상품정보" },
@@ -50,7 +50,7 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
     name: "HỒ SƠ WIFI 1 NĂM",
     group: "wifi",
     note: "Giá ưu đãi năm đầu",
-    header: "HỒ SƠ WIFI 1 NĂM\n――――――――――――――\n\n이분 급해서 빠르게 진행 부탁드립니다 . 링크 접수 완료입니다",
+    header: "이분 급해서 빠르게 진행 부탁드립니다 . 링크 접수 완료입니다",
     sections: [
       { id: "customer", label: "Thông tin khách hàng", out: "" },
       { id: "plan", label: "Gói cước", out: "――――――――――――――" },
@@ -159,6 +159,10 @@ export function fieldOutputLine(field: DocField): string {
   return field.line ?? autoLine(field.label);
 }
 
+export function isConstField(field: DocField): boolean {
+  return field.default !== undefined && (!field.options || field.options.length === 0);
+}
+
 export function initialValues(template: DocTemplate): Record<string, string> {
   const values: Record<string, string> = {};
   for (const field of template.fields) {
@@ -174,6 +178,7 @@ export function mergeValues(
   const base = initialValues(template);
   if (saved) {
     for (const field of template.fields) {
+      if (isConstField(field)) continue;
       if (field.key in saved) base[field.key] = saved[field.key];
     }
   }
