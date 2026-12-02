@@ -137,6 +137,7 @@ function TemplateDialog({ initial, onSave, onClose }: TemplateDialogProps) {
         label: field.label.trim(),
         placeholder: field.placeholder.trim() || `Nhập ${field.label.trim().toLowerCase()}`,
         default: field.default || undefined,
+        editable: field.default ? true : undefined,
       })),
     };
     onSave(template);
@@ -495,46 +496,38 @@ export default function DocumentWorkspace() {
   }
 
   const sections = activeTemplate.sections ?? [];
-  const visibleFields = activeTemplate.fields.filter((field) => !field.hidden);
+  const visibleFields = activeTemplate.fields.filter(
+    (field) => !field.hidden && !isConstField(field)
+  );
   const unsectioned = visibleFields.filter((field) => !field.section);
 
-  const renderField = (field: DocField) => {
-    const isConst = isConstField(field);
-    return (
-      <div key={field.key} className="block min-w-0">
-        <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 truncate">
-          {field.label}
-        </span>
-        {isConst ? (
-          <div className="w-full min-h-8 rounded-lg border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-2.5 py-1.5 text-[12px] font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-2 mt-1">
-            <span className="flex-1 truncate">{activeValues[field.key] ?? field.default ?? ""}</span>
-            <span className="shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 py-0.5 rounded bg-zinc-200/80 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
-              cố định
-            </span>
-          </div>
-        ) : field.options && field.options.length > 0 ? (
-          <select
-            value={activeValues[field.key] ?? ""}
-            onChange={(e) => updateField(field.key, e.target.value)}
-            className={`${INPUT_CLASS} mt-1 cursor-pointer`}
-          >
-            {field.options.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <input
-            value={activeValues[field.key] ?? ""}
-            onChange={(e) => updateField(field.key, e.target.value)}
-            placeholder={field.placeholder}
-            className={`${INPUT_CLASS} mt-1`}
-          />
-        )}
-      </div>
-    );
-  };
+  const renderField = (field: DocField) => (
+    <div key={field.key} className="block min-w-0">
+      <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 truncate">
+        {field.label}
+      </span>
+      {field.options && field.options.length > 0 ? (
+        <select
+          value={activeValues[field.key] ?? ""}
+          onChange={(e) => updateField(field.key, e.target.value)}
+          className={`${INPUT_CLASS} mt-1 cursor-pointer`}
+        >
+          {field.options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          value={activeValues[field.key] ?? ""}
+          onChange={(e) => updateField(field.key, e.target.value)}
+          placeholder={field.placeholder}
+          className={`${INPUT_CLASS} mt-1`}
+        />
+      )}
+    </div>
+  );
 
   return (
     <div className="flex flex-1 min-h-0 overflow-hidden">

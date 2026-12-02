@@ -15,6 +15,7 @@ export interface DocField {
   line?: string;
   options?: string[];
   hidden?: boolean;
+  editable?: boolean;
 }
 
 export interface DocTemplate {

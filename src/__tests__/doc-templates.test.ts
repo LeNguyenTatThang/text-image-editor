@@ -68,7 +68,8 @@ describe("doc-templates", () => {
     expect(text).toContain("홈 상품정보");
     expect(text).toContain("- 고객명 : 김철수");
     expect(text).toContain("- 통신사 : SKB");
-    expect(text).toContain(template.footer!);
+    expect(text).toContain("공란없이 작성 해주시고");
+    expect(text).not.toContain("{{fbName}}");
   });
 
   it("renders wifi1 with divider between sections", () => {
@@ -78,7 +79,9 @@ describe("doc-templates", () => {
     expect(text).not.toContain("HỒ SƠ WIFI 1 NĂM");
     expect(text).toContain("――――――――――――――");
     expect(text).toContain("★고객명 : ");
-    expect(text).toContain("요금 : 24,200Kw");
+    expect(text).toContain("요금 : 31,900");
+    expect(text).toContain("상품 : 1년약정 인터넷 500M");
+    expect(text).toContain("설치비(평일기준) : 36300원");
     expect(text).toContain("약정 : 1년 (기간중 해지시 위약금발생)");
   });
 
@@ -176,13 +179,74 @@ describe("doc-templates", () => {
     expect(text).toContain(
       "-기타:급해서 빠른설치 희망/오늘오후나 내일 오전에 원함"
     );
-    expect(text).toContain(template.footer!);
+    expect(text).toContain("공란없이 작성 해주시고");
 
     const values = initialValues(template);
     values.emergency = "";
     expect(countEmptyFields(template, values)).toBe(
       countEmptyFields(template, initialValues(template))
     );
+  });
+
+  it("wifi1 uses plan select and editable prices", () => {
+    const template = BUILTIN_DOC_TEMPLATES.find((t) => t.id === "wifi1")!;
+    const byKey = Object.fromEntries(template.fields.map((f) => [f.key, f]));
+
+    expect(byKey.plan.options).toEqual([
+      "1년약정 인터넷 100M",
+      "1년약정 인터넷 500M",
+      "1년약정 인터넷 1G",
+    ]);
+    expect(isConstField(byKey.plan)).toBe(false);
+
+    expect(isConstField(byKey.fee)).toBe(false);
+    expect(byKey.fee.default).toBe("31,900");
+    expect(isConstField(byKey.installFee)).toBe(false);
+    expect(byKey.installFee.default).toBe("36300원");
+
+    expect(isConstField(byKey.carrier)).toBe(true);
+    expect(isConstField(byKey.gift)).toBe(true);
+    expect(isConstField(byKey.bundle)).toBe(true);
+    expect(isConstField(byKey.giftAccount)).toBe(true);
+  });
+
+  it("hides fixed fields but keeps editable prefills on kt/lg", () => {
+    const kt = findTemplate("kt")!;
+    const ktByKey = Object.fromEntries(kt.fields.map((f) => [f.key, f]));
+    expect(isConstField(ktByKey.contract)).toBe(true);
+    expect(isConstField(ktByKey.storeContact)).toBe(true);
+    expect(isConstField(ktByKey.simFee)).toBe(false);
+    expect(ktByKey.simFee.default).toBe("후납");
+
+    const lg = findTemplate("lg")!;
+    const lgByKey = Object.fromEntries(lg.fields.map((f) => [f.key, f]));
+    expect(isConstField(lgByKey.store)).toBe(true);
+    expect(isConstField(lgByKey.channel)).toBe(true);
+    expect(isConstField(lgByKey.type)).toBe(false);
+    expect(isConstField(lgByKey.simFee)).toBe(false);
+  });
+
+  it("appends FB name input at the end of wifi1 and wifi3", () => {
+    for (const id of ["wifi1", "wifi3"]) {
+      const template = findTemplate(id)!;
+      const fb = template.fields.find((f) => f.key === "fbName");
+      expect(fb, id).toBeDefined();
+      expect(fb!.section, id).toBe("fb");
+      expect(fb!.line, id).toBe("");
+      expect(template.sections?.some((s) => s.id === "fb"), id).toBe(true);
+      expect(template.footer, id).toContain("{{fbName}}");
+
+      const withName = renderTemplate(template, {
+        ...initialValues(template),
+        fbName: "홍길동",
+      });
+      expect(withName, id).toContain("(홍길동)");
+      expect(withName, id).not.toContain("FB");
+
+      const empty = renderTemplate(template, initialValues(template));
+      expect(empty, id).not.toContain("()");
+      expect(empty, id).not.toContain("FB khách");
+    }
   });
 
   it("autoLine appends colon separator", () => {

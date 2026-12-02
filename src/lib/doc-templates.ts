@@ -8,9 +8,10 @@ function f(
   section?: string,
   def?: string,
   options?: string[],
-  hidden?: boolean
+  hidden?: boolean,
+  editable?: boolean
 ): DocField {
-  return { key, label, line, placeholder, section, default: def, options, hidden };
+  return { key, label, line, placeholder, section, default: def, options, hidden, editable };
 }
 
 export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
@@ -23,6 +24,7 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
     sections: [
       { id: "customer", label: "Thông tin khách hàng", out: "고객정보:" },
       { id: "product", label: "Thông tin gói cước", out: "홈 상품정보" },
+      { id: "fb", label: "Tên FB khách", out: "" },
     ],
     fields: [
       f("name", "Tên khách hàng", "- 고객명 : ", "Tên", "customer"),
@@ -42,9 +44,10 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
       f("voucher", "Mệnh giá voucher", "- 상품권 금액 : ", "VD: 100.000", "product", undefined, undefined, true),
       f("gift", "Công ty tặng quà", "- 사은품 지급 여부(자체지급/본사) : ", "Tự chi trả / Từ công ty", "product", undefined, undefined, true),
       f("etc", "Ghi chú khác", "-기타:", "VD: 급해서 빠른설치 희망", "product", "급해서 빠른설치 희망/오늘오후나 내일 오전에 원함", undefined, true),
+      f("fbName", "Tên FB khách", "", "Nhập tên FB khách", "fb"),
     ],
     footer:
-      '공란없이 작성 해주시고, 필요서류는 신분증 앞/뒷면 + 통장사본 첨부해주시면 됩니다." (Tên FB khách)',
+      '공란없이 작성 해주시고, 필요서류는 신분증 앞/뒷면 + 통장사본 첨부해주시면 됩니다." ({{fbName}})',
   },
   {
     id: "wifi1",
@@ -55,6 +58,7 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
     sections: [
       { id: "customer", label: "Thông tin khách hàng", out: "" },
       { id: "plan", label: "Gói cước", out: "――――――――――――――" },
+      { id: "fb", label: "Tên FB khách", out: "" },
     ],
     fields: [
       f("carrierOld", "Nhà mạng đang dùng", "★현재 사용중인 통신사 : ", "신규 / tên nhà mạng cũ", "customer", "신규"),
@@ -66,14 +70,19 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
       f("withdraw", "Tài khoản rút tiền (của khách)", "★출금계좌(본인명의) : ", "VD: 국민 123456-01-234567", "customer"),
       f("giftAccount", "Tài khoản nhận thưởng", "★현금사은품입금계좌(본인명의) : ", "Không có ghi 없음", "customer", "없음"),
       f("carrier", "Nhà mạng", "통신사 : ", "VD: SKB", "plan", "SKB"),
-      f("plan", "Gói cước", "상품 : ", "VD: 1년약정 인터넷", "plan", "1년약정 인터넷"),
-      f("fee", "Phí tháng", "요금 : ", "VD: 24,200Kw", "plan", "24,200Kw"),
-      f("installFee", "Phí lắp đặt (ngày thường)", "설치비(평일기준) : ", "VD: 36300원", "plan", "36300원"),
+      f("plan", "Gói cước", "상품 : ", "Chọn gói cước", "plan", "1년약정 인터넷 500M", [
+        "1년약정 인터넷 100M",
+        "1년약정 인터넷 500M",
+        "1년약정 인터넷 1G",
+      ]),
+      f("fee", "Phí tháng", "요금 : ", "VD: 31,900", "plan", "31,900", undefined, undefined, true),
+      f("installFee", "Phí lắp đặt", "설치비(평일기준) : ", "Ngày lễ / cuối tuần giá khác", "plan", "36300원", undefined, undefined, true),
       f("gift", "Quà tặng", "사은품 : ", "VD: X", "plan", "X"),
       f("bundle", "Gói tích hợp", "결합: ", "VD: X", "plan", "X"),
+      f("fbName", "Tên FB khách", "", "Nhập tên FB khách", "fb"),
     ],
     footer:
-      "접수처에서 결합불가/개통후 대리점이나 본사로 결합요청\n약정 : 1년 (기간중 해지시 위약금발생)",
+      "접수처에서 결합불가/개통후 대리점이나 본사로 결합요청\n약정 : 1년 (기간중 해지시 위약금발생) ({{fbName}})",
   },
   {
     id: "sk1703",
@@ -114,7 +123,7 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
       f("plan", "Gói cước", "□ 요금제 : ", "VD: 55.000", "kt"),
       f("memo", "Ghi chú (기본/1안)", "□ 메모 (기본/1안) : ", "Chỉ người nước ngoài", "kt"),
       f("sim", "Mã SIM / số liên quan", "□ 유심모델명/일련번호 : ", "VD: 8982...", "kt"),
-      f("simFee", "Phí SIM", "□ 유심비용(비구매/후납) : ", "VD: 후납", "kt", "후납"),
+      f("simFee", "Phí SIM", "□ 유심비용(비구매/후납) : ", "VD: 후납", "kt", "후납", undefined, undefined, true),
       f("welfare", "Ưu đãi phúc lợi", "□ 복지할인 : ", "Không bắt buộc", "kt"),
       f("bundle", "Kết hợp gia đình/bạn bè", "□ 가족/친구 결합 여부 : ", "Có / Không", "kt"),
       f("contract", "Hợp đồng", "□ 선택약정 : ", "VD: 12개월 선택약정", "kt", "12개월 선택약정"),
@@ -131,13 +140,13 @@ export const BUILTIN_DOC_TEMPLATES: DocTemplate[] = [
     fields: [
       f("store", "Tên điểm bán", "판매점명: ", "VD: MCC", "lg", "MCC"),
       f("channel", "Kênh tiếp nhận", "✔접수채널 : ", "VD: 온라인", "lg", "온라인"),
-      f("type", "Loại kích hoạt", "✔개통유형: ", "mnp / 신규", "lg", "mnp"),
+      f("type", "Loại kích hoạt", "✔개통유형: ", "mnp / 신규", "lg", "mnp", undefined, undefined, true),
       f("name", "Tên khách hàng", "✔고객명: ", "Nhập tên khách hàng", "lg"),
       f("phone", "SĐT muốn đăng ký", "✔희망번호: ", "VD: 01012345678", "lg"),
       f("oldCarrier", "Nhà mạng cũ", "✔이전통신사: ", "VD: SKT / KT", "lg"),
       f("ssn", "Số CMND / CCCD", "✔등록증번호 : ", "Số giấy tờ", "lg"),
       f("sim", "Mã SIM", "✔유심모델/번호 : ", "VD: 8982...", "lg"),
-      f("simFee", "Phí SIM (trả trước/trả sau)", "✔유심비 선납/후납 : ", "VD: 선납 / 후납", "lg", "선납"),
+      f("simFee", "Phí SIM (trả trước/trả sau)", "✔유심비 선납/후납 : ", "VD: 선납 / 후납", "lg", "선납", undefined, undefined, true),
       f("plan", "Gói cước", "✔요금제 : ", "VD: 55.000", "lg"),
       f("promo", "Giá khuyến mãi", "✔프로모션할인금액: ", "VD: 20.000", "lg"),
       f("visa", "Visa", "✔비자: ", "Không bắt buộc", "lg"),
@@ -161,7 +170,11 @@ export function fieldOutputLine(field: DocField): string {
 }
 
 export function isConstField(field: DocField): boolean {
-  return field.default !== undefined && (!field.options || field.options.length === 0);
+  return (
+    field.default !== undefined &&
+    (!field.options || field.options.length === 0) &&
+    !field.editable
+  );
 }
 
 export function initialValues(template: DocTemplate): Record<string, string> {
@@ -194,6 +207,15 @@ export function mergeValues(
   return base;
 }
 
+export function substituteDocTokens(
+  text: string,
+  values: Record<string, string>
+): string {
+  return text
+    .replace(/\{\{(\w+)\}\}/g, (_, key: string) => (values[key] ?? "").trim())
+    .replace(/\s\(\)/g, "");
+}
+
 export function renderTemplate(
   template: DocTemplate,
   values: Record<string, string>
@@ -201,21 +223,26 @@ export function renderTemplate(
   const lines: string[] = [];
   if (template.header) lines.push(template.header);
 
-  const unsectioned = template.fields.filter((field) => !field.section);
-  for (const field of unsectioned) {
-    lines.push(fieldOutputLine(field) + (values[field.key] ?? ""));
+  const emitField = (field: DocField) => {
+    const line = fieldOutputLine(field);
+    if (!line) return;
+    lines.push(line + (values[field.key] ?? ""));
+  };
+
+  for (const field of template.fields) {
+    if (!field.section) emitField(field);
   }
 
   for (const section of template.sections ?? []) {
-    if (section.out != null) lines.push(section.out);
+    if (section.out) lines.push(section.out);
     for (const field of template.fields) {
       if (field.section !== section.id) continue;
-      lines.push(fieldOutputLine(field) + (values[field.key] ?? ""));
+      emitField(field);
     }
   }
 
   if (template.footer) lines.push(template.footer);
-  return lines.join("\n");
+  return substituteDocTokens(lines.join("\n"), values);
 }
 
 export function countEmptyFields(
